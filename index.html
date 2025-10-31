@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Adivinhação</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .game-container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 300px;
+        }
+
+        h1 {color: #333;}
+
+        p { color: #666;
+        }
+
+        .message {
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .correct {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .wrong {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .attempts-left {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #007bff;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 8px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 8px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Jogo de Adivinhação</h1>
+        <p>Adivinhe um número entre 1 e 100. Você tem 10 tentativas!</p>
+        
+        <div>
+            <input type="number" id="guessInput" min="1" max="100">
+            <button id="guessButton">Chutar</button>
+        </div>
+
+        <p id="messageArea" class="message"></p>
+        <p id="attemptsLeftArea" class="attempts-left">Tentativas restantes: 10</p>
+    </div>
+
+    <script>
+        // Variáveis do jogo
+        let secretNumber;
+        const maxAttempts = 10;
+        let attemptsMade = 0;
+
+        // Elementos do DOM
+        const guessInput = document.getElementById('guessInput');
+        const guessButton = document.getElementById('guessButton');
+        const messageArea = document.getElementById('messageArea');
+        const attemptsLeftArea = document.getElementById('attemptsLeftArea');
+
+        // Função para gerar um número aleatório entre min e max (inclusive)
+        function generateRandomNumber(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Função para iniciar o jogo
+        function startGame() {
+            secretNumber = generateRandomNumber(1, 100);
+            attemptsMade = 0;
+            attemptsLeftArea.textContent = `Tentativas restantes: ${maxAttempts - attemptsMade}`;
+            messageArea.textContent = '';
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessButton.disabled = false;
+            console.log("Número secreto (apenas para debug): " + secretNumber); // Apenas para debug
+        }
+
+        // Função para lidar com o palpite do jogador
+        function checkGuess() {
+            const playerGuess = parseInt(guessInput.value);
+
+            if (isNaN(playerGuess) || playerGuess < 1 || playerGuess > 100) {
+                setMessage('Por favor, insira um número válido entre 1 e 100.', 'wrong');
+                return;
+            }
+
+            attemptsMade++;
+            const attemptsRemaining = maxAttempts - attemptsMade;
+            attemptsLeftArea.textContent = `Tentativas restantes: ${attemptsRemaining}`;
+
+            if (playerGuess === secretNumber) {
+                setMessage(`Parabéns! Você acertou! O número era ${secretNumber}.`, 'correct');
+                gameOver();
+            } else if (attemptsRemaining === 0) {
+                setMessage(`Você perdeu! O número secreto era ${secretNumber}.`, 'wrong');
+                gameOver();
+            } else if (playerGuess < secretNumber) {
+                setMessage('O número secreto é maior.', 'wrong');
+            } else {
+                setMessage('O número secreto é menor.', 'wrong');
+            }
+            
+            // Limpa o input para o próximo palpite
+            guessInput.value = '';
+            guessInput.focus();
+        }
+
+        // Função para exibir mensagens na tela
+        function setMessage(message, className) {
+            messageArea.textContent = message;
+            messageArea.className = `message ${className}`;
+        }
+
+        // Função para finalizar o jogo
+        function gameOver() {
+            guessInput.disabled = true;
+            guessButton.disabled = true;
+            // Opcional: Adicionar botão de reiniciar aqui
+        }
+
+        // Event listener para o botão de chutar
+        guessButton.addEventListener('click', checkGuess);
+
+        // Event listener para permitir chutar com a tecla Enter no input
+        guessInput.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                checkGuess();
+            }
+        });
+
+        // Inicia o jogo quando a página carrega
+        window.onload = startGame;
+
+    </script>
+</body>
+</html>
